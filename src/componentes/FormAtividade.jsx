@@ -2,6 +2,7 @@
 
 import BotoesAlternancia from './BotoesAlternancia'
 import BotaoAudio from './BotaoAudio'
+import BotaoScanner from './BotaoScanner'
 import { STATUS_ATIVIDADE, COR_STATUS } from '../utilitarios/constantes'
 
 export default function FormAtividade({ formulario, aoMudar, equipamentos = [] }) {
@@ -24,7 +25,7 @@ export default function FormAtividade({ formulario, aoMudar, equipamentos = [] }
         </datalist>
       </div>
 
-      {/* Descrição da atividade — pode ser digitada ou ditada por voz */}
+      {/* Descrição da atividade — pode ser digitada, ditada por voz ou escaneada de uma foto */}
       <div className="campo">
         <label>Descrição da atividade</label>
         <textarea
@@ -33,10 +34,16 @@ export default function FormAtividade({ formulario, aoMudar, equipamentos = [] }
           value={formulario.descricao}
           onChange={e => aoMudar(f => ({ ...f, descricao: e.target.value }))}
         />
-        <BotaoAudio
-          valorAtual={formulario.descricao}
-          aoReconhecer={texto => aoMudar(f => ({ ...f, descricao: texto }))}
-        />
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <BotaoAudio
+            valorAtual={formulario.descricao}
+            aoReconhecer={texto => aoMudar(f => ({ ...f, descricao: texto }))}
+          />
+          <BotaoScanner
+            valorAtual={formulario.descricao}
+            aoReconhecer={texto => aoMudar(f => ({ ...f, descricao: texto }))}
+          />
+        </div>
       </div>
 
       <div className="divisor" />
