@@ -1,9 +1,11 @@
 // Botão de escaneamento de texto por FOTO (OCR).
 //
 // Usa a mesma interface do BotaoAudio (valorAtual / aoReconhecer), então pode
-// ficar ao lado dele em qualquer campo de texto. Ao tocar, o celular oferece
-// tirar uma foto na hora ou escolher uma da galeria; o texto lido é
-// ANEXADO ao que já está no campo (em nova linha), para o usuário revisar.
+// ficar ao lado dele em qualquer campo de texto.
+//   📷 Escanear → abre a CÂMERA traseira direto (atributo capture="environment")
+//   🖼 Galeria  → escolher uma foto que já foi tirada
+// No computador, `capture` é ignorado e os dois abrem o seletor de arquivos.
+// O texto lido é ANEXADO ao que já está no campo (em nova linha), para revisar.
 //
 // A leitura em si está em utilitarios/lerTextoImagem.js.
 
@@ -19,7 +21,8 @@ function mensagemDaEtapa({ etapa, progresso }) {
 }
 
 export default function BotaoScanner({ valorAtual, aoReconhecer, titulo }) {
-  const inputRef = useRef(null)
+  const inputCameraRef = useRef(null)
+  const inputGaleriaRef = useRef(null)
   const valorRef = useRef(valorAtual)
   const timerRef = useRef(null)
   const [lendo, setLendo] = useState(false)
@@ -63,8 +66,18 @@ export default function BotaoScanner({ valorAtual, aoReconhecer, titulo }) {
 
   return (
     <>
+      {/* Câmera: capture="environment" faz o celular abrir a câmera traseira direto */}
       <input
-        ref={inputRef}
+        ref={inputCameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        style={{ display: 'none' }}
+        onChange={aoEscolherFoto}
+      />
+      {/* Galeria: sem capture, abre o seletor de fotos já existentes */}
+      <input
+        ref={inputGaleriaRef}
         type="file"
         accept="image/*"
         style={{ display: 'none' }}
@@ -73,12 +86,22 @@ export default function BotaoScanner({ valorAtual, aoReconhecer, titulo }) {
       <button
         type="button"
         className="botao-audio"
-        onClick={() => inputRef.current?.click()}
+        onClick={() => inputCameraRef.current?.click()}
         disabled={lendo}
-        title={titulo || 'Tire uma foto (ou escolha da galeria) para copiar o texto dela'}
+        title={titulo || 'Tire uma foto para copiar o texto dela'}
       >
         {lendo ? '⏳ Lendo…' : '📷 Escanear'}
       </button>
+      {!lendo && (
+        <button
+          type="button"
+          className="botao-audio"
+          onClick={() => inputGaleriaRef.current?.click()}
+          title="Escolher uma foto que já está na galeria"
+        >
+          🖼 Galeria
+        </button>
+      )}
       {mensagem && (
         <span
           role="status"
