@@ -2,6 +2,7 @@
 
 import BotoesAlternancia from './BotoesAlternancia'
 import BotaoAudio from './BotaoAudio'
+import BotaoScanner from './BotaoScanner'
 import { MODOS_FALHA, IMPACTOS, TIPOS_INTERVENCAO } from '../utilitarios/constantes'
 
 export default function FormOcorrencia({ formulario, aoMudar, equipamentos = [] }) {
@@ -211,10 +212,17 @@ export default function FormOcorrencia({ formulario, aoMudar, equipamentos = [] 
           value={formulario.solucao}
           onChange={e => aoMudar(f => ({ ...f, solucao: e.target.value }))}
         />
-        <BotaoAudio
-          valorAtual={formulario.solucao}
-          aoReconhecer={texto => aoMudar(f => ({ ...f, solucao: texto }))}
-        />
+        {/* Ditar por voz ou escanear o texto de uma foto */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <BotaoAudio
+            valorAtual={formulario.solucao}
+            aoReconhecer={texto => aoMudar(f => ({ ...f, solucao: texto }))}
+          />
+          <BotaoScanner
+            valorAtual={formulario.solucao}
+            aoReconhecer={texto => aoMudar(f => ({ ...f, solucao: texto }))}
+          />
+        </div>
       </div>
 
       <div className="divisor" />
