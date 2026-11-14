@@ -3,8 +3,11 @@
 
 import { useState } from 'react'
 import { EMOJI_STATUS } from '../utilitarios/constantes'
+import BotaoCompartilharOcorrencia from './BotaoCompartilharOcorrencia'
 
-export default function LinhaItem({ item, indice, aoEditar, aoExcluir, validacao, podeExcluir = true }) {
+// contexto: { setor, turno, data } do relatório — o item da ocorrência não guarda
+// isso, mas o texto compartilhado mostra "lançada por … · data · turno · setor".
+export default function LinhaItem({ item, indice, aoEditar, aoExcluir, validacao, podeExcluir = true, contexto = {} }) {
   const [expandido, setExpandido] = useState(false)
   const ehOcorrencia = item.tipo === 'ocorrencia' || item.tipo === 'occ'
 
@@ -83,6 +86,15 @@ export default function LinhaItem({ item, indice, aoEditar, aoExcluir, validacao
           >
             {expandido ? '▲' : '▼'}
           </button>
+        )}
+
+        {/* Compartilhar SÓ esta ocorrência no WhatsApp — mesmo formato do painel
+            "Ocorrência de origem" que aparece ao lado do FCA */}
+        {ehOcorrencia && (
+          <BotaoCompartilharOcorrencia
+            ocorrencia={{ ...contexto, ...item }}
+            className="botao botao-whatsapp botao-pequeno botao-expandir"
+          />
         )}
 
         <div className="botoes-item">

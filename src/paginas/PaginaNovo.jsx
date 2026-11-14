@@ -434,6 +434,7 @@ export default function PaginaNovo({
             key={i} item={item} indice={i}
             aoEditar={editarItem} aoExcluir={excluirItem}
             podeExcluir={ehAdmin}
+            contexto={{ setor, turno, data }}
           />
         ))}
 
@@ -444,14 +445,14 @@ export default function PaginaNovo({
             onClick={() => adicionarItem('ocorrencia')}
             title={(!turno || !setor) ? 'Selecione o turno e o setor primeiro' : ''}
           >
-            <span style={{ fontSize: 20 }}>🔧</span>+ Ocorrência
+            <span style={{ fontSize: 30 }}>🔧</span>+ Ocorrência
           </div>
           <div
             className={`botao-adicionar botao-adicionar-atividade ${(!turno || !setor) ? 'desabilitado' : ''}`}
             onClick={() => adicionarItem('atividade')}
             title={(!turno || !setor) ? 'Selecione o turno e o setor primeiro' : ''}
           >
-            <span style={{ fontSize: 20 }}>📅</span>+ Atividade
+            <span style={{ fontSize: 30 }}>📅</span>+ Atividade
           </div>
         </div>
 
@@ -459,7 +460,7 @@ export default function PaginaNovo({
 
       {/* Barra fixa no rodapé */}
       <div className="barra-rodape">
-        <button className="botao" onClick={() => limparFormulario(false)}>↺</button>
+        <button className="botao" onClick={() => limparFormulario(false)}>🗑️</button>
         {/* Cria relatório em branco com turno e nome já preenchidos */}
         <button
           className="botao botao-azul"
