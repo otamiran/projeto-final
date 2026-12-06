@@ -23,7 +23,7 @@ function gerarTextoFCA(fca) {
     linhas.push('')
   }
   if (fca.acoes_verificacao?.length) {
-    linhas.push('🔎 *3. AÇÕES DE VERIFICAÇÃO*')
+    linhas.push('🔎 *3. MÉTODO DE VERIFICAÇÃO*')
     fca.acoes_verificacao.forEach(i => linhas.push(`• ${i}`))
     linhas.push('')
   }
@@ -158,7 +158,7 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
       <div className="fca-corpo">
         <SecaoTexto icone="📌" titulo="1. FATO OBSERVADO"              texto={fca.fato} />
         <SecaoLista icone="⚠️" titulo="2. POSSÍVEIS CAUSAS"            itens={fca.causas} />
-        <SecaoLista icone="🔎" titulo="3. AÇÕES DE VERIFICAÇÃO"        itens={fca.acoes_verificacao} />
+        <SecaoLista icone="🔎" titulo="3. MÉTODO DE VERIFICAÇÃO"        itens={fca.acoes_verificacao} />
         <SecaoLista icone="🛠️" titulo="4. AÇÃO CORRETIVA"              itens={fca.acao_corretiva} />
         <SecaoLista icone="📅" titulo="5. AÇÕES FUTURAS / PREVENTIVAS" itens={fca.acoes_futuras} />
         <SecaoTexto icone="✅" titulo="6. RESULTADO"                   texto={fca.resultado} />

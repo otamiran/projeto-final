@@ -10,11 +10,13 @@
 // A leitura em si está em utilitarios/lerTextoImagem.js.
 
 import { useEffect, useRef, useState } from 'react'
-import { lerTextoDaImagem } from '../utilitarios/lerTextoImagem'
+import { lerTextoDaImagem, CONFIANCA_MIN_INSERIR } from '../utilitarios/lerTextoImagem'
 
 // Traduz as etapas internas do Tesseract para algo que o usuário entende
 function mensagemDaEtapa({ etapa, progresso }) {
-  if (etapa === 'recognizing text') return `Lendo texto… ${Math.round((progresso || 0) * 100)}%`
+  const pct = Math.round((progresso || 0) * 100)
+  if (etapa === 'orientacao') return `Ajustando a posição da foto… ${pct}%`
+  if (etapa === 'lendo' || etapa === 'recognizing text') return `Lendo texto… ${pct}%`
   if (etapa === 'loading language traineddata') return 'Baixando idioma português (só na 1ª vez)…'
   if (etapa === 'preparando') return 'Preparando imagem…'
   return 'Iniciando leitor de texto…'
@@ -28,6 +30,7 @@ export default function BotaoScanner({ valorAtual, aoReconhecer, titulo }) {
   const [lendo, setLendo] = useState(false)
   const [mensagem, setMensagem] = useState('')
   const [erro, setErro] = useState(false)
+  const [pendente, setPendente] = useState(null)   // leitura duvidosa, esperando o usuário decidir
 
   // Sempre o valor MAIS RECENTE do campo — o usuário pode digitar enquanto a foto é lida
   valorRef.current = valorAtual
@@ -41,21 +44,44 @@ export default function BotaoScanner({ valorAtual, aoReconhecer, titulo }) {
     if (limparEm) timerRef.current = setTimeout(() => setMensagem(''), limparEm)
   }
 
+  // Acrescenta o texto lido ao que já está no campo, em nova linha
+  function anexarAoCampo(texto) {
+    const atual = (valorRef.current || '').trim()
+    aoReconhecer(atual ? `${atual}\n${texto}` : texto)
+  }
+
+  function inserirPendente() {
+    if (!pendente) return
+    anexarAoCampo(pendente.texto)
+    setPendente(null)
+    avisar('Texto inserido mesmo assim — confira com atenção antes de salvar.', false, 8000)
+  }
+
   async function aoEscolherFoto(e) {
     const arquivo = e.target.files?.[0]
     e.target.value = ''   // permite escolher a mesma foto de novo
     if (!arquivo) return
 
     setLendo(true)
+    setPendente(null)
     avisar('Preparando imagem…')
     try {
-      const texto = await lerTextoDaImagem(arquivo, p => avisar(mensagemDaEtapa(p)))
+      const { texto, confianca } = await lerTextoDaImagem(arquivo, p => avisar(mensagemDaEtapa(p)))
+      const pct = Math.round(confianca)
       if (!texto) {
         avisar('Nenhum texto encontrado na foto. Tente com mais luz e a câmera bem de frente.', true, 8000)
+      } else if (confianca < CONFIANCA_MIN_INSERIR) {
+        // Leitura duvidosa: NÃO joga no campo (viraria um texto sem sentido); o usuário decide
+        setPendente({ texto })
+        avisar(
+          `⚠ Leitura pouco confiável (${pct}%): o texto provavelmente saiu sem sentido. ` +
+          'Letra manuscrita, foto escura ou tremida costumam sair assim. ' +
+          'Tente de novo com mais luz e a câmera bem de frente, ou use 🎙️ Ditar.',
+          true,
+        )
       } else {
-        const atual = (valorRef.current || '').trim()
-        aoReconhecer(atual ? `${atual}\n${texto}` : texto)
-        avisar('✓ Texto inserido — revise antes de salvar, a leitura pode errar.', false, 8000)
+        anexarAoCampo(texto)
+        avisar(`✓ Texto inserido (confiança ${pct}%) — revise antes de salvar, a leitura pode errar.`, false, 8000)
       }
     } catch (err) {
       console.error('Erro ao escanear texto:', err)
@@ -113,6 +139,12 @@ export default function BotaoScanner({ valorAtual, aoReconhecer, titulo }) {
           }}
         >
           {mensagem}
+        </span>
+      )}
+      {pendente && (
+        <span style={{ flexBasis: '100%', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <button type="button" className="botao-audio" onClick={inserirPendente}>Inserir mesmo assim</button>
+          <button type="button" className="botao-audio" onClick={() => { setPendente(null); avisar('') }}>Descartar</button>
         </span>
       )}
     </>

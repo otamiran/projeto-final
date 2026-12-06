@@ -159,7 +159,7 @@ export default function FormFCA({ inicial, aoSalvar, aoFechar, salvando }) {
 
       {/* 2 a 5 — listas */}
       <ListaTopicos rotulo="2. POSSÍVEIS CAUSAS"            icone="⚠️" itens={form.causas}            aoMudar={lista('causas')} />
-      <ListaTopicos rotulo="3. AÇÕES DE VERIFICAÇÃO"        icone="🔎" itens={form.acoes_verificacao} aoMudar={lista('acoes_verificacao')} />
+      <ListaTopicos rotulo="3. MÉTODO DE VERIFICAÇÃO"        icone="🔎" itens={form.acoes_verificacao} aoMudar={lista('acoes_verificacao')} />
       <ListaTopicos rotulo="4. AÇÃO CORRETIVA"              icone="🛠️" itens={form.acao_corretiva}    aoMudar={lista('acao_corretiva')} />
       <ListaTopicos rotulo="5. AÇÕES FUTURAS / PREVENTIVAS" icone="📅" itens={form.acoes_futuras}     aoMudar={lista('acoes_futuras')} />
 

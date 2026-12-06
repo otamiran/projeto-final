@@ -6,7 +6,7 @@
 //   ╞══════════════════════════════════╧═════════╡  ← faixa âmbar
 //   │▌FATO OBSERVADO                             │
 //   │  texto…                                    │
-//   │▌POSSÍVEIS CAUSAS    │▌AÇÕES DE VERIFICAÇÃO │  seções curtas ficam
+//   │▌POSSÍVEIS CAUSAS    │▌MÉTODO DE VERIFICAÇÃO│  seções curtas ficam
 //   │  texto…             │  texto…              │  lado a lado
 //   │▌EVIDÊNCIAS FOTOGRÁFICAS                    │
 //   │  [foto] [foto] [foto]  ← 3 por linha,      │
@@ -437,7 +437,7 @@ function montarLayout(fca, fotos, limite) {
   const fato = secao('fato', 'Fato observado', 'texto')
   const meio = [
     secao('causas', 'Possíveis causas', 'lista'),
-    secao('acoes_verificacao', 'Ações de verificação', 'lista'),
+    secao('acoes_verificacao', 'Método de verificação', 'lista'),
     secao('acao_corretiva', 'Ação corretiva', 'lista'),
     secao('acoes_futuras', 'Ações futuras/preventivas', 'lista'),
   ].filter(s => s.itens.length > 0)
