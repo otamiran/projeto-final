@@ -16,6 +16,7 @@ export default function PaginaHistorico({
   mostrarAviso,
   recarregar,
   aoGerarPDF,
+  aoGerarImagem,
   aoReabrir, // navega para a aba "Novo" já com o relatório reaberto selecionado
 }) {
   const { setores } = useSetores(!!sessao)
@@ -244,6 +245,11 @@ export default function PaginaHistorico({
           {aoGerarPDF && (
             <button className="botao botao-pdf" onClick={() => aoGerarPDF(r)}>
               📄 PDF
+            </button>
+          )}
+          {aoGerarImagem && (
+            <button className="botao botao-pdf" style={{ background: 'rgba(176, 127, 224, 0.12)', borderColor: '#b07fe0', color: '#b07fe0' }} onClick={() => aoGerarImagem(r)}>
+              🖼 Imagem
             </button>
           )}
           {/* Botão reabrir — reaproveita relatório aberto existente para o mesmo turno/setor/data */}

@@ -64,6 +64,13 @@ function GrupoDia({ grupo, aberto, aoAlternar, selecionado, aoSelecionar, criter
   )
 }
 
+// Se o banco ainda não tem a coluna de fotos, explica o que fazer
+function mensagemErroFca(erro) {
+  return /fotos/i.test(String(erro))
+    ? 'Erro: o banco ainda não tem a coluna de fotos do FCA. Rode o SQL supabase/sql/fca_fotos.sql no Supabase.'
+    : 'Erro: ' + erro
+}
+
 export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
   const autor = sessao?.login || sessao?.nome || '—'
   const { fcas, carregando, criar, atualizar, excluir } = useFCAs(!!sessao)
@@ -106,7 +113,7 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
     setSalvando(true)
     const res = await criar(dados, autor)
     setSalvando(false)
-    if (!res.ok) { mostrarAviso('Erro: ' + res.erro); return }
+    if (!res.ok) { mostrarAviso(mensagemErroFca(res.erro)); return }
     setCriando(false)
     mostrarAviso('✓ FCA salvo!')
   }
@@ -115,7 +122,7 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
     setSalvando(true)
     const res = await atualizar(editando.id, dados)
     setSalvando(false)
-    if (!res.ok) { mostrarAviso('Erro: ' + res.erro); return }
+    if (!res.ok) { mostrarAviso(mensagemErroFca(res.erro)); return }
     // Atualiza o selecionado com os novos dados
     setSelecionado({ ...editando, ...dados })
     setEditando(null)

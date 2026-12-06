@@ -15,8 +15,10 @@
 
 import { useEffect } from 'react'
 import { bd } from '../utilitarios/supabase.js'
+import { NOTIFICACOES_ATIVAS } from '../utilitarios/constantes'
 
 async function mostrarNotificacaoLocal(titulo, opcoes) {
+  if (!NOTIFICACOES_ATIVAS) return // chave-mestra em utilitarios/constantes.js
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   try {
     if ('serviceWorker' in navigator) {
@@ -57,7 +59,7 @@ function notificarConclusao(row) {
 
 export function useNotificacoesManutencaoTempoReal(ativo) {
   useEffect(() => {
-    if (!ativo) return
+    if (!ativo || !NOTIFICACOES_ATIVAS) return // desligado: nem abre o canal em tempo real
 
     const canal = bd
       .channel('canal-atendimentos-manutencao')

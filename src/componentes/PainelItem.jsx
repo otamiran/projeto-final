@@ -6,6 +6,7 @@ import { bd, TABELA_ABERTOS, TABELA_FCAS, BUCKET_FOTOS } from '../utilitarios/su
 import FormOcorrencia, { SECOES_OCORRENCIA } from './FormOcorrencia'
 import FormAtividade from './FormAtividade'
 import UploadFotos from './UploadFotos'
+import { GERAR_FCA_AUTOMATICO } from '../utilitarios/constantes'
 
 // Formulário vazio — valores padrão ao abrir para novo item
 const FORMULARIO_VAZIO = {
@@ -218,12 +219,13 @@ export default function PainelItem({
 
       if (error) throw error
 
-      // 5) Toda ocorrência NOVA gera automaticamente um FCA a ser preenchido,
+      // 5) (DESLIGADO por padrão — veja GERAR_FCA_AUTOMATICO em constantes.js)
+      //    Toda ocorrência NOVA gerava automaticamente um FCA a ser preenchido,
       //    já com um snapshot dos dados da ocorrência (equipamento, sintoma,
       //    setor/turno/data etc.) para exibir lado a lado na tela de FCA —
       //    mesmo que o relatório de origem seja depois fechado/editado.
       let fcaGerado = false
-      if (ehOcorrencia && ehItemNovo) {
+      if (GERAR_FCA_AUTOMATICO && ehOcorrencia && ehItemNovo) {
         try {
           const { error: erroFca } = await bd.from(TABELA_FCAS).insert({
             equipamento: item.equipamento,

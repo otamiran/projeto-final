@@ -10,10 +10,11 @@ import {
   ativarNotificacoes,
   desativarNotificacoes,
 } from '../utilitarios/pushNotificacoes'
+import { NOTIFICACOES_ATIVAS } from '../utilitarios/constantes'
 
 export function useNotificacoesPush(sessao, mostrarAviso) {
   // 'carregando' | 'ativo' | 'inativo' | 'negado' | 'indisponivel'
-  const [status, setStatus] = useState('carregando')
+  const [status, setStatus] = useState(NOTIFICACOES_ATIVAS ? 'carregando' : 'desligado')
   const jaTentouAutomatico = useRef(false)
 
   const atualizarStatus = useCallback(async () => {
@@ -24,7 +25,17 @@ export function useNotificacoesPush(sessao, mostrarAviso) {
     setStatus(await statusNotificacoes())
   }, [])
 
+  // Notificações DESLIGADAS (NOTIFICACOES_ATIVAS = false em constantes.js):
+  // cancela a inscrição push que este aparelho ainda tenha de antes — assim ele
+  // deixa de receber avisos mesmo que o servidor ainda tente enviar — e não
+  // pede mais permissão a ninguém.
   useEffect(() => {
+    if (NOTIFICACOES_ATIVAS) return
+    desativarNotificacoes().catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (!NOTIFICACOES_ATIVAS) return
     atualizarStatus()
   }, [atualizarStatus])
 
@@ -33,7 +44,7 @@ export function useNotificacoesPush(sessao, mostrarAviso) {
   // novo (isso é uma trava do próprio navegador — nenhum site consegue
   // forçar depois de um "não").
   useEffect(() => {
-    if (!sessao || jaTentouAutomatico.current || status !== 'inativo') return
+    if (!NOTIFICACOES_ATIVAS || !sessao || jaTentouAutomatico.current || status !== 'inativo') return
     jaTentouAutomatico.current = true
 
     ;(async () => {
@@ -51,6 +62,7 @@ export function useNotificacoesPush(sessao, mostrarAviso) {
   }, [sessao, status, atualizarStatus, mostrarAviso])
 
   async function alternar() {
+    if (!NOTIFICACOES_ATIVAS) return
     try {
       if (status === 'ativo') {
         await desativarNotificacoes()

@@ -13,7 +13,7 @@ async function carregarJsPDF() {
 // Converte qualquer URL de imagem para JPEG base64 via canvas.
 // Sempre usa canvas — garante formato limpo que o jsPDF aceita
 // independente do formato original (WEBP, HEIC, AVIF, JPEG, PNG).
-async function urlParaBase64(url) {
+export async function urlParaBase64(url) {
   return new Promise((ok) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
@@ -77,7 +77,7 @@ async function urlParaBase64(url) {
 }
 
 // Busca validações e comentários do relatório no Supabase
-async function buscarRetornoProducao(relatorioId) {
+export async function buscarRetornoProducao(relatorioId) {
   try {
     const { bd, TABELA_VALIDACOES, TABELA_COMENTARIOS } = await import('./supabase')
     const [resV, resC] = await Promise.all([

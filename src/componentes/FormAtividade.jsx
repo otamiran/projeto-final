@@ -3,6 +3,7 @@
 import BotoesAlternancia from './BotoesAlternancia'
 import BotaoAudio from './BotaoAudio'
 import BotaoScanner from './BotaoScanner'
+import CampoEquipamento from './CampoEquipamento'
 import { STATUS_ATIVIDADE, COR_STATUS } from '../utilitarios/constantes'
 
 export default function FormAtividade({ formulario, aoMudar, equipamentos = [] }) {
@@ -11,18 +12,12 @@ export default function FormAtividade({ formulario, aoMudar, equipamentos = [] }
       {/* Equipamento — com autocomplete a partir da lista cadastrada em Admin */}
       <div className="campo">
         <label>Equipamento</label>
-        <input
-          type="text"
-          list="lista-equipamentos-atividade"
+        <CampoEquipamento
+          valor={formulario.equipamento}
+          aoMudar={valor => aoMudar(f => ({ ...f, equipamento: valor }))}
+          equipamentos={equipamentos}
           placeholder="Ex: MR6034 — Motor da esteira 2..."
-          value={formulario.equipamento}
-          onChange={e => aoMudar(f => ({ ...f, equipamento: e.target.value }))}
         />
-        <datalist id="lista-equipamentos-atividade">
-          {equipamentos.map(eq => (
-            <option key={eq.id} value={eq.tag ? `${eq.tag} — ${eq.nome}` : eq.nome} />
-          ))}
-        </datalist>
       </div>
 
       {/* Descrição da atividade — pode ser digitada, ditada por voz ou escaneada de uma foto */}

@@ -31,7 +31,7 @@ import ModalVerRelatorio   from './componentes/ModalVerRelatorio'
 import ModalConfirmacao    from './componentes/ModalConfirmacao'
 import Aviso               from './componentes/Aviso'
 
-import { ABA_ALMOX_ATIVA, ABA_RONDA_ATIVA } from './utilitarios/constantes'
+import { ABA_ALMOX_ATIVA, ABA_RONDA_ATIVA, NOTIFICACOES_ATIVAS } from './utilitarios/constantes'
 
 import './estilos/global.css'
 import './estilos/login.css'
@@ -111,6 +111,23 @@ export default function App() {
     mostrarAviso('✓ PDF baixado!')
   }
 
+  // Gera o relatório como IMAGEM (PNG/JPG) — mesmo conteúdo do PDF, pronta para
+  // compartilhar. Se ficar muito longo, é dividida em mais de uma imagem.
+  async function gerarImagem(relatorio) {
+    mostrarAviso('Gerando imagem, aguarde...')
+    try {
+      const { gerarImagem: gerar } = await import('./utilitarios/geradorImagem')
+      const qtd = await gerar({
+        ...relatorio,
+        tecnico:     relatorio.tecnico     || relatorio.criado_por  || sessao?.tecnico     || '—',
+        responsavel: relatorio.responsavel || sessao?.responsavel   || '—',
+      })
+      mostrarAviso(qtd > 1 ? `✓ ${qtd} imagens baixadas!` : '✓ Imagem baixada!')
+    } catch (e) {
+      mostrarAviso('Erro ao gerar imagem: ' + (e?.message || e), true)
+    }
+  }
+
   function excluirDoHistorico(id) {
     setRelatorioVendo(null)
     pedir('Excluir permanentemente este relatório?', async () => {
@@ -181,7 +198,7 @@ export default function App() {
             </button>
           </div>
           <div className="nav-usuario">
-            {statusNotif !== 'indisponivel' && (
+            {NOTIFICACOES_ATIVAS && statusNotif !== 'indisponivel' && (
               <button
                 className="botao botao-pequeno"
                 onClick={alternarNotif}
@@ -291,7 +308,7 @@ export default function App() {
         </div>
 
         <div className="nav-usuario">
-          {statusNotif !== 'indisponivel' && (
+          {NOTIFICACOES_ATIVAS && statusNotif !== 'indisponivel' && (
             <button
               className="botao botao-pequeno"
               onClick={alternarNotif}
@@ -326,14 +343,14 @@ export default function App() {
         <PaginaAbertos
           abertos={abertos} sessao={sessao} aoVer={setRelatorioVendo}
           pedir={pedir} mostrarAviso={mostrarAviso} recarregar={recarregar}
-          ehAdmin={ehAdmin} aoGerarPDF={gerarPDF}
+          ehAdmin={ehAdmin} aoGerarPDF={gerarPDF} aoGerarImagem={gerarImagem}
         />
       )}
       {aba === 'historico' && (
         <PaginaHistorico
           historico={historico} sessao={sessao} aoVer={setRelatorioVendo}
           pedir={pedir} mostrarAviso={mostrarAviso} recarregar={recarregar}
-          aoGerarPDF={gerarPDF}
+          aoGerarPDF={gerarPDF} aoGerarImagem={gerarImagem}
           aoReabrir={handleReabrirParaPreenchimento}
         />
       )}

@@ -1,11 +1,15 @@
 // Exibe um FCA completo no formato estruturado
 // Usado na tela de manutenção e de produção
 
+import { useState } from 'react'
+import ModalImagemCompartilhar from './ModalImagemCompartilhar'
+
 // Gera o texto formatado para envio pelo WhatsApp
 function gerarTextoFCA(fca) {
   const linhas = []
   linhas.push(`🔧 *FCA – ${fca.equipamento}*`)
-  linhas.push(`_por ${fca.criado_por}_`)
+  // Sem o nome de quem preencheu o FCA — só a data
+  if (fca.criado_em) linhas.push(`_${new Date(fca.criado_em).toLocaleDateString('pt-BR')}_`)
   linhas.push('')
 
   if (fca.fato) {
@@ -73,6 +77,24 @@ function SecaoLista({ icone, titulo, itens }) {
   )
 }
 
+// Fotos anexadas ao FCA (toque para abrir em tamanho grande)
+function SecaoFotos({ fotos }) {
+  const lista = (fotos || []).filter(f => f?.url)
+  if (lista.length === 0) return null
+  return (
+    <div className="fca-secao">
+      <div className="fca-secao-header"><span>📷</span><span>FOTOS</span></div>
+      <div className="ocorrencia-origem-fotos">
+        {lista.map((f, i) => (
+          <a key={i} href={f.url} target="_blank" rel="noreferrer" title={f.legenda || ''}>
+            <img src={f.url} alt={f.legenda || `foto ${i + 1} do FCA`} />
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // Seção com texto simples
 function SecaoTexto({ icone, titulo, texto }) {
   if (!texto) return null
@@ -89,9 +111,27 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
     ? new Date(fca.criado_em).toLocaleDateString('pt-BR')
     : '—'
 
-  function enviarWhatsApp() {
-    const texto = gerarTextoFCA(fca)
-    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank')
+  const [gerandoImagem, setGerandoImagem] = useState(false)
+  const [arquivosImagem, setArquivosImagem] = useState(null) // prévia (plano B)
+
+  // Compartilha o FCA como IMAGEM (em vez de texto). No celular abre direto o
+  // menu de compartilhar — o WhatsApp aparece na lista, já com a imagem anexada.
+  // Onde isso não é possível (computador) ou se o navegador exigir um novo
+  // toque, mostra a prévia com os botões Compartilhar / Baixar / Copiar.
+  async function compartilharImagem() {
+    if (gerandoImagem) return
+    setGerandoImagem(true)
+    try {
+      const { gerarArquivosImagemFCA } = await import('../utilitarios/geradorImagemFCA')
+      const { compartilharArquivosImagem } = await import('../utilitarios/geradorImagem')
+      const arquivos = await gerarArquivosImagemFCA(fca)
+      const resultado = await compartilharArquivosImagem(arquivos, { titulo: `FCA – ${fca.equipamento}` })
+      if (resultado === 'indisponivel' || resultado === 'bloqueado') setArquivosImagem(arquivos)
+    } catch (e) {
+      console.error('Erro ao gerar imagem do FCA:', e)
+      mostrarAviso?.('Erro ao gerar a imagem: ' + (e?.message || e), true)
+    }
+    setGerandoImagem(false)
   }
 
   function copiarTexto() {
@@ -122,6 +162,7 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
         <SecaoLista icone="🛠️" titulo="4. AÇÃO CORRETIVA"              itens={fca.acao_corretiva} />
         <SecaoLista icone="📅" titulo="5. AÇÕES FUTURAS / PREVENTIVAS" itens={fca.acoes_futuras} />
         <SecaoTexto icone="✅" titulo="6. RESULTADO"                   texto={fca.resultado} />
+        <SecaoFotos fotos={fca.fotos} />
       </div>
 
       {/* Ações */}
@@ -134,9 +175,9 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
           </>
         )}
 
-        {/* WhatsApp e Copiar — disponíveis para todos */}
-        <button className="botao botao-whatsapp botao-pequeno" onClick={enviarWhatsApp}>
-          📲 WhatsApp
+        {/* Compartilhar como imagem e Copiar texto — disponíveis para todos */}
+        <button className="botao botao-whatsapp botao-pequeno" onClick={compartilharImagem} disabled={gerandoImagem}>
+          {gerandoImagem ? '⏳ Gerando…' : '📲 Compartilhar imagem'}
         </button>
         <button className="botao botao-verde botao-pequeno" onClick={copiarTexto}>
           📋 Copiar
@@ -156,6 +197,16 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
           </>
         )}
       </div>
+
+      {/* Prévia da imagem (plano B quando o menu de compartilhar não abre sozinho) */}
+      {arquivosImagem && (
+        <ModalImagemCompartilhar
+          arquivos={arquivosImagem}
+          titulo={`FCA – ${fca.equipamento}`}
+          aoFechar={() => setArquivosImagem(null)}
+          mostrarAviso={mostrarAviso}
+        />
+      )}
     </div>
   )
 }

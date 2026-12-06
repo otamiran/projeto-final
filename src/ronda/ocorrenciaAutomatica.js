@@ -14,6 +14,7 @@
 // useNotificacoesTempoReal observa a mesma tabela).
 
 import { bd, TABELA_ABERTOS, TABELA_FCAS } from '../utilitarios/supabase.js'
+import { GERAR_FCA_AUTOMATICO } from '../utilitarios/constantes.js'
 
 // Estimativa de turno pelo horário — ajuste aqui se os turnos reais da
 // fábrica tiverem outros horários de corte.
@@ -31,6 +32,8 @@ function turnoPeloHorario(agora = new Date()) {
 // ocorrência direto no banco (sem passar pelo painel), então precisa gerar
 // o FCA por conta própria.
 async function gerarFcaAutomatico({ relatorioId, indice, setor, turno, data, item }) {
+  // Desligado por padrão — veja GERAR_FCA_AUTOMATICO em utilitarios/constantes.js
+  if (!GERAR_FCA_AUTOMATICO) return
   try {
     const { error } = await bd.from(TABELA_FCAS).insert({
       equipamento: item.equipamento,
@@ -119,7 +122,7 @@ export async function criarOcorrenciaAutomatica(atendimento, contexto) {
         .update({ itens, updated_at: Date.now() })
         .eq('id', existente.id)
       if (error) throw error
-      // Toda ocorrência gera um FCA a ser preenchido — mesmo vindo da Ronda
+      // Gera um FCA a ser preenchido — só se GERAR_FCA_AUTOMATICO estiver ligado (constantes.js)
       await gerarFcaAutomatico({
         relatorioId: existente.id, indice: itens.length - 1,
         setor, turno, data, item,

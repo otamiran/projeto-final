@@ -11,6 +11,7 @@ export default function RelatorioModal({ setores, grupos, maquinas, estacoes, op
   const [gruposSel,  setGruposSel]  = useState(() => new Set())
   const [filtro,     setFiltro]     = useState('todos') // 'todos' | 'criticos'
   const [copiado,    setCopiado]    = useState(false)
+  const [imagem,     setImagem]     = useState('')   // '' | 'gerando' | 'ok' | 'erro'
 
   // ── toggle setor ─────────────────────────────────────────
   const toggleSetor = id => {
@@ -93,6 +94,30 @@ export default function RelatorioModal({ setores, grupos, maquinas, estacoes, op
       document.execCommand('copy'); document.body.removeChild(ta)
     }
     setCopiado(true); setTimeout(() => setCopiado(false), 2000)
+  }
+
+  // Gera o relatório como IMAGEM (PNG), para compartilhar sem depender do texto.
+  const gerarImagem = async () => {
+    if (imagem === 'gerando') return
+    setImagem('gerando')
+    try {
+      const { gerarImagemTexto } = await import('../../utilitarios/geradorImagem')
+      const agora = new Date()
+      const pad = n => String(n).padStart(2, '0')
+      await gerarImagemTexto({
+        titulo: 'RONDA DE PRODUÇÃO',
+        subtitulo: `${typeof operador === 'string' && operador ? `Operador: ${operador}   |   ` : ''}Gerado em ${agora.toLocaleString('pt-BR')}`,
+        texto,
+        pularPrimeiraLinha: true, // a 1ª linha do texto é o título, já mostrado no cabeçalho
+        nomeArquivo: `ronda_${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}_${pad(agora.getHours())}${pad(agora.getMinutes())}`,
+        corSecao: () => '#4a90e2',
+      })
+      setImagem('ok')
+    } catch (e) {
+      console.error('Erro ao gerar imagem da ronda:', e)
+      setImagem('erro')
+    }
+    setTimeout(() => setImagem(''), 2500)
   }
 
   const nenhumSelecionado = texto.length === 0
@@ -188,6 +213,9 @@ export default function RelatorioModal({ setores, grupos, maquinas, estacoes, op
         <div className="acoes-modal">
           <button className="primario" onClick={copiar} disabled={nenhumSelecionado}>
             {copiado ? '✓ Copiado!' : 'Copiar texto'}
+          </button>
+          <button className="secundario" onClick={gerarImagem} disabled={nenhumSelecionado || imagem === 'gerando'}>
+            {imagem === 'gerando' ? '⏳ Gerando…' : imagem === 'ok' ? '✓ Imagem salva!' : imagem === 'erro' ? '⚠ Erro ao gerar' : '🖼 Imagem'}
           </button>
           {!nenhumSelecionado && (
             <a className="link-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer">

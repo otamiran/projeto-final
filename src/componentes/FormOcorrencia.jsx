@@ -3,6 +3,7 @@
 import BotoesAlternancia from './BotoesAlternancia'
 import BotaoAudio from './BotaoAudio'
 import BotaoScanner from './BotaoScanner'
+import CampoEquipamento from './CampoEquipamento'
 import { MODOS_FALHA, IMPACTOS, TIPOS_INTERVENCAO } from '../utilitarios/constantes'
 
 export default function FormOcorrencia({ formulario, aoMudar, equipamentos = [] }) {
@@ -16,18 +17,12 @@ export default function FormOcorrencia({ formulario, aoMudar, equipamentos = [] 
       {/* Equipamento — com autocomplete a partir da lista cadastrada em Admin */}
       <div className="campo" id="secao-equipamento">
         <label>Equipamento</label>
-        <input
-          type="text"
-          list="lista-equipamentos-ocorrencia"
+        <CampoEquipamento
+          valor={formulario.equipamento}
+          aoMudar={valor => aoMudar(f => ({ ...f, equipamento: valor }))}
+          equipamentos={equipamentos}
           placeholder="Ex: MR6034 — Redutor rosca sem-fim linha 3..."
-          value={formulario.equipamento}
-          onChange={e => aoMudar(f => ({ ...f, equipamento: e.target.value }))}
         />
-        <datalist id="lista-equipamentos-ocorrencia">
-          {equipamentos.map(eq => (
-            <option key={eq.id} value={eq.tag ? `${eq.tag} — ${eq.nome}` : eq.nome} />
-          ))}
-        </datalist>
       </div>
 
       <div className="divisor" />

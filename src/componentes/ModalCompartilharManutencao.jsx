@@ -15,6 +15,7 @@ export default function ModalCompartilharManutencao({
   maquinas = [], atendimentos = [], setores = [], grupos = [], aoFechar, mostrarAviso,
 }) {
   const [copiado, setCopiado] = useState(false)
+  const [gerandoImagem, setGerandoImagem] = useState(false)
 
   const maquinasComManutencao = useMemo(
     () => maquinas.filter(m => atendimentos.some(a => a.maquina_id === m.id)),
@@ -57,6 +58,29 @@ export default function ModalCompartilharManutencao({
     }
     setCopiado(true); setTimeout(() => setCopiado(false), 2000)
     mostrarAviso?.('✓ Texto copiado!')
+  }
+
+  // Gera o relatório de manutenção como IMAGEM (PNG), para compartilhar.
+  const gerarImagem = async () => {
+    if (gerandoImagem) return
+    setGerandoImagem(true)
+    try {
+      const { gerarImagemTexto } = await import('../utilitarios/geradorImagem')
+      const agora = new Date()
+      const pad = n => String(n).padStart(2, '0')
+      const qtd = await gerarImagemTexto({
+        titulo: 'MANUTENÇÃO EM ANDAMENTO',
+        texto,
+        pularPrimeiraLinha: true, // a 1ª linha do texto é o título, já mostrado no cabeçalho
+        nomeArquivo: `manutencao_${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}_${pad(agora.getHours())}${pad(agora.getMinutes())}`,
+        corSecao: t => (t.startsWith('PENDENTE') ? '#e05050' : '#4a90e2'),
+      })
+      mostrarAviso?.(qtd > 1 ? `✓ ${qtd} imagens baixadas!` : '✓ Imagem baixada!')
+    } catch (e) {
+      console.error('Erro ao gerar imagem da manutenção:', e)
+      mostrarAviso?.('Erro ao gerar imagem.', true)
+    }
+    setGerandoImagem(false)
   }
 
   return (
@@ -124,6 +148,14 @@ export default function ModalCompartilharManutencao({
             </button>
             <button className="botao" onClick={copiar} style={{ flex: 1, justifyContent: 'center' }}>
               {copiado ? '✓ Copiado!' : 'Copiar texto'}
+            </button>
+            <button
+              className="botao"
+              onClick={gerarImagem}
+              disabled={gerandoImagem || maquinasSel.size === 0}
+              style={{ flex: 1, justifyContent: 'center', background: 'rgba(176, 127, 224, 0.12)', borderColor: '#b07fe0', color: '#b07fe0' }}
+            >
+              {gerandoImagem ? '⏳ Gerando…' : '🖼 Imagem'}
             </button>
             <a
               className="botao botao-whatsapp"

@@ -1,5 +1,16 @@
 # Notificações push — "nova ocorrência adicionada"
 
+> ## ⚠️ ESTADO ATUAL: DESLIGADAS
+> As notificações estão **desligadas** em todo o app pela chave
+> `NOTIFICACOES_ATIVAS = false` em `src/utilitarios/constantes.js`
+> (some o botão 🔔, o app não pede permissão e cada aparelho cancela a própria
+> inscrição ao abrir). Para parar também o **envio pelo servidor**, rode
+> `supabase/sql/desligar_notificacoes.sql` no SQL Editor do Supabase.
+>
+> **Para ligar de novo:** coloque `NOTIFICACOES_ATIVAS = true`, rode
+> `supabase/sql/gatilho_manual_pg_net.sql` (recria o gatilho) e peça para cada
+> pessoa tocar no 🔔. O restante deste documento continua valendo.
+
 Isso implementa notificação real no celular (funciona mesmo com o app
 fechado/minimizado), avisando quando alguém adiciona uma **ocorrência** em
 um relatório **aberto**.

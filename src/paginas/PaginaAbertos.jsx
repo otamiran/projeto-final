@@ -6,7 +6,7 @@ import { useSetores } from '../ganchos/useSetores'
 
 const TURNOS = ['Turno 0', 'Manhã', 'Tarde', 'Noite']
 
-export default function PaginaAbertos({ abertos, sessao, aoVer, pedir, mostrarAviso, recarregar, ehAdmin, aoGerarPDF }) {
+export default function PaginaAbertos({ abertos, sessao, aoVer, pedir, mostrarAviso, recarregar, ehAdmin, aoGerarPDF, aoGerarImagem }) {
   const { setores } = useSetores(ehAdmin)
 
   // ── corrigir setor/turno/data de um relatório já aberto (só admin) ──
@@ -216,6 +216,11 @@ export default function PaginaAbertos({ abertos, sessao, aoVer, pedir, mostrarAv
                 {aoGerarPDF && (
                   <button className="botao botao-pdf" onClick={() => aoGerarPDF(r)}>
                     📄 PDF
+                  </button>
+                )}
+                {aoGerarImagem && (
+                  <button className="botao botao-pdf" style={{ background: 'rgba(176, 127, 224, 0.12)', borderColor: '#b07fe0', color: '#b07fe0' }} onClick={() => aoGerarImagem(r)}>
+                    🖼 Imagem
                   </button>
                 )}
                 {ehAdmin && (

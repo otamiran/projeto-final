@@ -7,6 +7,22 @@ export const ABA_ALMOX_ATIVA = false
 // visível para todos os grupos (produção, manutenção e admin).
 export const ABA_RONDA_ATIVA = true
 
+// Liga/desliga a geração AUTOMÁTICA de FCA a partir de ocorrências.
+//   false → preencher uma ocorrência (aba Novo) ou concluir um atendimento da
+//           Ronda NÃO cria mais um FCA sozinho. Os FCAs continuam podendo ser
+//           criados manualmente na aba FCA (botão de novo FCA).
+//   true  → comportamento antigo: toda ocorrência nova gera um FCA pendente.
+export const GERAR_FCA_AUTOMATICO = false
+
+// Liga/desliga TODAS as notificações do app (push com o app fechado, avisos
+// locais de nova ocorrência/atividade e de atendimento de manutenção, e o
+// botão 🔔 da barra superior).
+//   false → o app não pede permissão, não mostra notificações e cancela a
+//           inscrição push que o aparelho ainda tiver. Para parar também o
+//           ENVIO pelo servidor, rode supabase/sql/desligar_notificacoes.sql.
+//   true  → comportamento antigo (veja NOTIFICACOES_PUSH.md).
+export const NOTIFICACOES_ATIVAS = false
+
 // Opções do campo "Modo de Falha" em ocorrências
 export const MODOS_FALHA = ['Elétrico', 'Mecânico', 'Automação', 'Operacional', 'Outro']
 

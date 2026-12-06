@@ -13,6 +13,7 @@
 // (aí só o push via Google/Apple funciona, se estiver configurado).
 
 import { useEffect, useRef } from 'react'
+import { NOTIFICACOES_ATIVAS } from '../utilitarios/constantes'
 
 function tipoNotificavel(item) {
   if (!item) return null
@@ -22,6 +23,7 @@ function tipoNotificavel(item) {
 }
 
 async function mostrarNotificacaoLocal(titulo, opcoes) {
+  if (!NOTIFICACOES_ATIVAS) return // chave-mestra em utilitarios/constantes.js
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   try {
     if ('serviceWorker' in navigator) {
@@ -44,6 +46,7 @@ export function useNotificacoesTempoReal(abertos) {
   const primeiraCarga = useRef(true)
 
   useEffect(() => {
+    if (!NOTIFICACOES_ATIVAS) return // desligado: nem compara os itens
     if (!Array.isArray(abertos)) return
 
     const mapaAtual = new Map(
