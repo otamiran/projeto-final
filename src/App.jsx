@@ -361,7 +361,7 @@ export default function App() {
         <PaginaAlmoxarifado mostrarAviso={mostrarAviso} pedir={pedir} />
       )}
       {aba === 'fca' && (
-        <PaginaFCA sessao={sessao} pedir={pedir} mostrarAviso={mostrarAviso} />
+        <PaginaFCA sessao={sessao} abertos={abertos} pedir={pedir} mostrarAviso={mostrarAviso} />
       )}
       {ABA_RONDA_ATIVA && aba === 'ronda' && (
         <RondaApp ehAdmin={ehAdmin} />

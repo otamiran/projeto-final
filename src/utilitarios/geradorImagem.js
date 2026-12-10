@@ -813,12 +813,17 @@ export async function gerarArquivosImagemFCA(fca) {
 //   'cancelado'      → a pessoa fechou o menu (não é erro)
 //   'indisponivel'   → este navegador não compartilha arquivos (ex.: computador)
 //   'bloqueado'      → o navegador recusou (ex.: passou tempo demais desde o toque)
-export async function compartilharArquivosImagem(arquivos, { titulo } = {}) {
+
+export async function compartilharArquivosImagem(arquivos, { titulo, texto } = {}) {
   if (typeof navigator === 'undefined' || !navigator.share || !navigator.canShare?.({ files: arquivos })) {
     return 'indisponivel'
   }
   try {
-    await navigator.share({ files: arquivos, title: titulo })
+    await navigator.share({
+      files: arquivos,
+      title: titulo,
+      text: texto ?? titulo,
+    })
     return 'compartilhado'
   } catch (e) {
     if (e?.name === 'AbortError') return 'cancelado'

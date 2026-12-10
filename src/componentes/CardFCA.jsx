@@ -118,6 +118,16 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
   // menu de compartilhar — o WhatsApp aparece na lista, já com a imagem anexada.
   // Onde isso não é possível (computador) ou se o navegador exigir um novo
   // toque, mostra a prévia com os botões Compartilhar / Baixar / Copiar.
+
+  function montarLegendaWhatsApp(fca) {
+  const equipamento = String(fca?.equipamento || '').trim()
+  const dataFormatada = fca?.criado_em
+    ? new Date(fca.criado_em).toLocaleDateString('pt-BR')
+    : ''
+  const sintoma = String(fca?.fato || '').replace(/\s+/g, ' ').trim()
+
+  return [equipamento, dataFormatada, sintoma].filter(Boolean).join(' - ')
+}
   async function compartilharImagem() {
     if (gerandoImagem) return
     setGerandoImagem(true)
@@ -125,7 +135,12 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
       const { gerarArquivosImagemFCA } = await import('../utilitarios/geradorImagemFCA')
       const { compartilharArquivosImagem } = await import('../utilitarios/geradorImagem')
       const arquivos = await gerarArquivosImagemFCA(fca)
-      const resultado = await compartilharArquivosImagem(arquivos, { titulo: `FCA – ${fca.equipamento}` })
+      const legenda = montarLegendaWhatsApp(fca)
+      const resultado = await compartilharArquivosImagem(arquivos, {
+        titulo: `FCA – ${fca.equipamento}`,
+        texto: legenda,
+})
+
       if (resultado === 'indisponivel' || resultado === 'bloqueado') setArquivosImagem(arquivos)
     } catch (e) {
       console.error('Erro ao gerar imagem do FCA:', e)
@@ -202,7 +217,7 @@ export default function CardFCA({ fca, podeEditar, podeValidar, aoEditar, aoExcl
       {arquivosImagem && (
         <ModalImagemCompartilhar
           arquivos={arquivosImagem}
-          titulo={`FCA – ${fca.equipamento}`}
+          titulo={montarLegendaWhatsApp(fca)}
           aoFechar={() => setArquivosImagem(null)}
           mostrarAviso={mostrarAviso}
         />

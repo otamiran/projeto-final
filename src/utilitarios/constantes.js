@@ -23,6 +23,11 @@ export const GERAR_FCA_AUTOMATICO = false
 //   true  → comportamento antigo (veja NOTIFICACOES_PUSH.md).
 export const NOTIFICACOES_ATIVAS = false
 
+// Liga/desliga o botão "✨ Gerar com IA" da aba FCA (rascunho de FCA feito por
+// IA a partir de uma ocorrência aberta). Precisa da função gerar-fca publicada
+// no Supabase — veja supabase/functions/gerar-fca/LEIAME.md.
+export const FCA_COM_IA_ATIVA = true
+
 // Opções do campo "Modo de Falha" em ocorrências
 export const MODOS_FALHA = ['Elétrico', 'Mecânico', 'Automação', 'Operacional', 'Outro']
 

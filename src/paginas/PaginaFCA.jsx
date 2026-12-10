@@ -6,6 +6,8 @@ import { useFCAs } from '../ganchos/useFCAs'
 import FormFCA               from '../componentes/FormFCA'
 import CardFCA                from '../componentes/CardFCA'
 import VisualizarOcorrencia   from '../componentes/VisualizarOcorrencia'
+import ModalGerarFCA          from '../componentes/ModalGerarFCA'
+import { FCA_COM_IA_ATIVA }   from '../utilitarios/constantes'
 import { agruparFCAsPorDia }  from '../utilitarios/agruparFcasPorDia'
 
 // Item compacto na lista lateral
@@ -64,6 +66,9 @@ function GrupoDia({ grupo, aberto, aoAlternar, selecionado, aoSelecionar, criter
   )
 }
 
+// Estilo do botão "✨ Gerar com IA" (roxo, para se destacar do "+ Novo")
+const ESTILO_IA = { background: 'rgba(176, 127, 224, 0.12)', borderColor: '#b07fe0', color: '#b07fe0' }
+
 // Se o banco ainda não tem a coluna de fotos, explica o que fazer
 function mensagemErroFca(erro) {
   return /fotos/i.test(String(erro))
@@ -71,7 +76,7 @@ function mensagemErroFca(erro) {
     : 'Erro: ' + erro
 }
 
-export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
+export default function PaginaFCA({ sessao, abertos = [], pedir, mostrarAviso }) {
   const autor = sessao?.login || sessao?.nome || '—'
   const { fcas, carregando, criar, atualizar, excluir } = useFCAs(!!sessao)
 
@@ -79,6 +84,10 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
   const [criando, setCriando]         = useState(false) // mostra form de criação
   const [editando, setEditando]       = useState(null)  // fca sendo editado
   const [salvando, setSalvando]       = useState(false)
+  // FCA com IA: janela de escolha da ocorrência + rascunho que a IA gerou
+  const [modalIA, setModalIA]         = useState(false)
+  const [rascunho, setRascunho]       = useState(null)  // { ...campos do FCA, ocorrencia_origem }
+  const [versaoRascunho, setVersaoRascunho] = useState(0) // força o formulário a recarregar um novo rascunho
   // mobile: mostra detalhe ou lista
   const [mostraDetalhe, setMostraDetalhe] = useState(false)
 
@@ -105,8 +114,28 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
   function abrirNovo() {
     setSelecionado(null)
     setEditando(null)
+    setRascunho(null)
     setCriando(true)
     setMostraDetalhe(true)
+  }
+
+  // Fecha o formulário de criação (e descarta um rascunho de IA não salvo)
+  function fecharCriacao() {
+    setCriando(false)
+    setRascunho(null)
+    setMostraDetalhe(false)
+  }
+
+  // A IA terminou: abre o rascunho no formulário para revisão (NADA é salvo ainda)
+  function aoGerarRascunho(dados) {
+    setModalIA(false)
+    setSelecionado(null)
+    setEditando(null)
+    setRascunho(dados)
+    setVersaoRascunho(v => v + 1)
+    setCriando(true)
+    setMostraDetalhe(true)
+    mostrarAviso('✨ Rascunho gerado pela IA — revise antes de salvar.')
   }
 
   async function handleCriar(dados) {
@@ -115,6 +144,7 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
     setSalvando(false)
     if (!res.ok) { mostrarAviso(mensagemErroFca(res.erro)); return }
     setCriando(false)
+    setRascunho(null)
     mostrarAviso('✓ FCA salvo!')
   }
 
@@ -141,17 +171,45 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
   // Conteúdo do painel esquerdo (detalhe)
   function renderDetalhe() {
     if (criando) {
-      return (
+      const formNovo = (
         <div className="card">
           <div className="card-cabecalho">
-            <span className="card-rotulo">Novo FCA</span>
-            <button className="botao-fechar-modal" onClick={() => { setCriando(false); setMostraDetalhe(false) }}>✕</button>
+            <span className="card-rotulo">{rascunho ? '✨ Novo FCA — rascunho da IA' : 'Novo FCA'}</span>
+            <button className="botao-fechar-modal" onClick={fecharCriacao}>✕</button>
           </div>
           <div className="card-corpo">
-            <FormFCA aoSalvar={handleCriar} aoFechar={() => { setCriando(false); setMostraDetalhe(false) }} salvando={salvando} />
+            {rascunho && (
+              <div
+                role="note"
+                style={{
+                  fontSize: 12, padding: '8px 10px', marginBottom: 10, borderRadius: 'var(--raio)',
+                  border: '1px solid rgba(240, 165, 0, 0.45)', background: 'rgba(240, 165, 0, 0.08)', color: 'var(--ambar)',
+                }}
+              >
+                ✨ Este FCA foi escrito por IA a partir da ocorrência ao lado. <strong>Revise cada campo</strong> —
+                as causas e as ações futuras são sugestões da IA — e só então salve.
+              </div>
+            )}
+            <FormFCA
+              key={`novo-${versaoRascunho}`}
+              inicial={rascunho || undefined}
+              aoSalvar={handleCriar}
+              aoFechar={fecharCriacao}
+              salvando={salvando}
+            />
           </div>
         </div>
       )
+      // Ocorrência que originou o rascunho, ao lado — para conferir o que a IA escreveu
+      if (rascunho?.ocorrencia_origem) {
+        return (
+          <div className="fca-duplo">
+            {formNovo}
+            <VisualizarOcorrencia ocorrencia={rascunho.ocorrencia_origem} />
+          </div>
+        )
+      }
+      return formNovo
     }
     if (editando) {
       const formFCA = (
@@ -206,6 +264,9 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
         <div className="vazio-icone">📋</div>
         <p>Selecione um FCA na lista ou crie um novo.</p>
         <button className="botao botao-destaque" onClick={abrirNovo}>+ Novo FCA</button>
+        {FCA_COM_IA_ATIVA && (
+          <button className="botao" style={ESTILO_IA} onClick={() => setModalIA(true)}>✨ Gerar com IA</button>
+        )}
       </div>
     )
   }
@@ -227,7 +288,19 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
         <div className={`fca-painel-lista ${mostraDetalhe ? 'oculto-mobile' : ''}`}>
           <div className="fca-lista-header">
             <span className="fca-lista-titulo">FCAs registrados</span>
-            <button className="botao botao-destaque botao-pequeno" onClick={abrirNovo}>+ Novo</button>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {FCA_COM_IA_ATIVA && (
+                <button
+                  className="botao botao-pequeno"
+                  style={ESTILO_IA}
+                  onClick={() => setModalIA(true)}
+                  title="Gerar um FCA com IA a partir de uma ocorrência aberta"
+                >
+                  ✨ IA
+                </button>
+              )}
+              <button className="botao botao-destaque botao-pequeno" onClick={abrirNovo}>+ Novo</button>
+            </div>
           </div>
 
           {carregando && <p className="texto-apagado" style={{ padding: 12, textAlign: 'center' }}>Carregando...</p>}
@@ -250,6 +323,15 @@ export default function PaginaFCA({ sessao, pedir, mostrarAviso }) {
         </div>
 
       </div>
+
+      {modalIA && (
+        <ModalGerarFCA
+          abertos={abertos}
+          fcas={fcas}
+          aoFechar={() => setModalIA(false)}
+          aoGerado={aoGerarRascunho}
+        />
+      )}
     </div>
   )
 }
