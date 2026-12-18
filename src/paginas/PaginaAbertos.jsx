@@ -185,10 +185,10 @@ export default function PaginaAbertos({ abertos, sessao, aoVer, pedir, mostrarAv
                 </div>
               </div>
 
-              {/* Preview dos primeiros 3 itens */}
-              {(r.itens || []).slice(0, 3).length > 0 && (
+              {/* Preview dos primeiros 20 itens */}
+              {(r.itens || []).slice(0, 20).length > 0 && (
                 <div className="card-aberto-itens">
-                  {(r.itens || []).slice(0, 3).map((item, i) => (
+                  {(r.itens || []).slice(0, 20).map((item, i) => (
                     <div
                       key={i}
                       className={`linha-item tipo-${item.tipo}`}
