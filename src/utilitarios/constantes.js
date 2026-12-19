@@ -1,7 +1,7 @@
 // Liga/desliga a aba "Almox" em toda a aplicação — deixe `false` para
 // desativá-la (some do menu e da navegação) sem precisar apagar o código;
 // volte para `true` quando quiser reativá-la.
-export const ABA_ALMOX_ATIVA = false
+export const ABA_ALMOX_ATIVA = true
 
 // Liga/desliga a aba "Ronda" (módulo de ronda de produção/manutenção),
 // visível para todos os grupos (produção, manutenção e admin).
